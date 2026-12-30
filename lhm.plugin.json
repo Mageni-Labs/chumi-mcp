@@ -1,0 +1,13 @@
+{
+  "identifier": "mageni-labs-chumi",
+  "name": "Chumi",
+  "version": "1.0.0",
+  "author": "Chumi",
+  "authorUrl": "https://chumi.work",
+  "category": "productivity",
+  "description": "Global job search, CV tools, applications and hiring.",
+  "homepage": "https://chumi.work",
+  "cloudEndpoint": "https://mcp.chumi.work/mcp",
+  "icon": "https://chumi.work/android-chrome-512x512.png",
+  "tags": ["jobs", "career", "hiring", "resume"]
+}

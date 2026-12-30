@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "work.chumi/chumi",
+  "title": "Chumi",
+  "description": "Global job search, CV tools, applications and hiring.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/Mageni-Labs/chumi-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.chumi.work/mcp"
+    }
+  ]
+}
