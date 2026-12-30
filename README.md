@@ -1,6 +1,6 @@
 # Chumi MCP
 
-Remote Model Context Protocol (MCP) server for **Chumi**, a global open employment platform.
+Remote Model Context Protocol (MCP) server for **Chumi**, a global job platform.
 
 Connect Claude, ChatGPT, Codex, Cursor, VS Code, Windsurf, Cline, OpenCode and any MCP client that supports remote HTTP servers and OAuth.
 
