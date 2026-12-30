@@ -12,7 +12,6 @@ https://mcp.chumi.work/mcp
 
 - Transport: Streamable HTTP (POST)
 - Auth: OAuth 2.1 with CIMD preferred and DCR fallback
-- No API key or password is pasted into clients
 - Protocol: MCP 2026-07-28; 2025-era clients are supported statelessly
 
 ## Discovery
