@@ -15,6 +15,10 @@ Registry entry `work.chumi/chumi` (remote Streamable HTTP). The `Mageni-Labs/chu
 repository mirrors it; keep both `server.json` files and `MCP_SERVER_VERSION`
 aligned when publishing a new registry version.
 
+**Hub and inventory:** the `Mageni-Labs/chumi` repository keeps the master MCP
+reference in `docs/MCP.md` with the full client inventory, implementation map,
+tests and maintenance checklist.
+
 No API key or token is pasted into the client. The client discovers the
 authorization server, opens Chumi, and the user approves scoped access.
 
@@ -43,6 +47,11 @@ authorization server, opens Chumi, and the user approves scoped access.
 
 Staging uses the same paths on `mcp-staging.chumi.work`, with the authorization
 server at `https://staging.chumi.work/api/auth`.
+
+**Staging OAuth caveat:** `https://staging.chumi.work/.well-known/oauth-authorization-server/api/auth`
+currently answers with a Cloudflare Access `302` for non-browser clients.
+Clients that reject redirects during authorization-server discovery (such as
+DeepSeek Harness) must use production, or the staging path needs an Access bypass.
 
 The same Better Auth provider also issues tokens for the ATS Connect Partner API
 resource `https://chumi.work/api/v1/partner` (`https://staging.chumi.work/api/v1/partner`
