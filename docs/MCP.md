@@ -2,13 +2,18 @@
 
 Remote Model Context Protocol server for Chumi, a global job platform
 (Africa-first, not Africa-only). One endpoint works with Claude, ChatGPT,
-Claude Code, Cursor, VS Code, OpenCode, Windsurf, Cline and any MCP client that
-supports remote HTTP servers and OAuth.
+Claude Code, Cursor, VS Code, OpenCode, DeepSeek Harness, Windsurf, Cline and
+any MCP client that supports remote HTTP servers and OAuth.
 
 **Production endpoint:** `https://mcp.chumi.work/mcp`
 **Staging endpoint:** `https://mcp-staging.chumi.work/mcp`
 
 **Public docs page:** https://chumi.work/products/mcp-server
+
+**Registry metadata:** this repository's `server.json` backs the official MCP
+Registry entry `work.chumi/chumi` (remote Streamable HTTP). The `Mageni-Labs/chumi`
+repository mirrors it; keep both `server.json` files and `MCP_SERVER_VERSION`
+aligned when publishing a new registry version.
 
 No API key or token is pasted into the client. The client discovers the
 authorization server, opens Chumi, and the user approves scoped access.
@@ -76,8 +81,8 @@ scope.
 - `get_my_profile` / `update_profile_section` - personal, address, career, socials, preferences, about
 
 ### Resume
-- `get_my_resume` / `update_resume_section` - PDF CV Builder data
-- `generate_resume_content` - Chumi AI summary, profession, skills or cover letter
+- `get_my_resume` / `update_resume_section` - PDF CV Builder data (including `language: {cvLanguage}` for CV output language)
+- `generate_resume_content` - Chumi AI summary, profession, skills or cover letter (optional `language` input)
 - `get_my_ats_readiness` - ATS structure and content score
 
 ### Documents and Digital CV
@@ -202,6 +207,51 @@ Add to `.vscode/mcp.json`:
 
 Restart the client and approve the OAuth prompt.
 
+### DeepSeek Harness (dsh)
+DeepSeek Chat at `chat.deepseek.com` and the DeepSeek mobile apps do not support
+custom MCP servers. DeepSeek Harness (dsh), DeepSeek's open-source agent
+harness, has a built-in MCP client and supports Streamable HTTP with OAuth.
+Verified with dsh 0.4.0-rc.2.
+
+1. Start the Web or Desktop app (`npx @deepseek-ai/dsh web`).
+2. Open **Plugins**, switch on **Connectors** under **Experimental plugins**,
+   then open **Connectors** and choose **Add MCP server**. Connectors is
+   experimental and off by default; it is the browser surface that authorizes a
+   custom OAuth server row.
+3. Enter:
+   - Name: `chumi`
+   - URL: `https://mcp.chumi.work/mcp`
+   - Authentication: OAuth
+   - Scope: `openid profile email offline_access chumi:read chumi:write chumi:apply`
+4. Save, open the Chumi server page, choose **Connect**, and finish the Chumi
+   sign-in and consent in the browser.
+5. Tools appear as `mcp__chumi__<tool>`, for example `mcp__chumi__search_jobs`.
+
+`scope` overrides Chumi's first 401 challenge, which asks only for
+`chumi:read`. Add `chumi:employer`, `chumi:billing` or `chumi:ai` only when you
+need those tools. Changing the scope requires connecting again.
+
+The Connectors form writes this profile row (`$DSH_HOME/profiles/web/cordis.patch.yml`
+in the web profile). The same row can be added by hand; with Connectors enabled,
+open the server from the Connectors list to start OAuth:
+
+```yaml
+- insert:
+    - id: mcp-server-chumi
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: chumi
+        transport: streamable-http
+        url: https://mcp.chumi.work/mcp
+        oauth:
+          credentialKey: mcp-client/chumi
+          scope: openid profile email offline_access chumi:read chumi:write chumi:apply
+```
+
+OAuth authorization requires the Web or Desktop app; the SDK and headless
+profiles do not open a browser for authorization. Changing `url`, `clientId` or
+`scope` makes a saved grant unusable (`binding`); connect again.
+
 ### MCP Inspector
 1. Transport: Streamable HTTP.
 2. URL: `https://mcp.chumi.work/mcp`.
@@ -218,6 +268,7 @@ Restart the client and approve the OAuth prompt.
 | `invalid_signature` on consent | Login took longer than the 15-minute signed query | Start the connection again |
 | `invalid_client` with "Failed to fetch metadata document" | The client metadata document could not be fetched or redirected | Confirm the client metadata URL is public HTTPS, then check Worker logs for the CIMD host and stage |
 | Tool returns account unavailable | Account deleted or has no role | Sign in on Chumi and complete the account |
+| dsh shows disconnected with reason `scope` or `binding` | Saved dsh grant lacks a tool scope, or `oauth.scope`, `clientId` or `url` changed | Update the scope in Connectors, then choose Connect again |
 | Checkout link created but no charge | Expected | Open the link and pay on Chumi |
 
 ## Security notes

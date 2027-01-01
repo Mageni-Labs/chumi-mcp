@@ -2,7 +2,7 @@
 
 Remote Model Context Protocol (MCP) server for **Chumi**, a global job platform.
 
-Connect Claude, ChatGPT, Codex, Cursor, VS Code, Windsurf, Cline, OpenCode and any MCP client that supports remote HTTP servers and OAuth.
+Connect Claude, ChatGPT, Codex, Cursor, VS Code, Windsurf, Cline, OpenCode, DeepSeek Harness and any MCP client that supports remote HTTP servers and OAuth.
 
 ## Endpoint
 
@@ -98,6 +98,39 @@ Add to `~/.config/opencode/opencode.jsonc`:
 
 Set `oauth.scope` before authorizing. Without it, clients request the read-only defaults and write tools return `insufficient_scope`.
 
+### DeepSeek Harness (dsh)
+
+DeepSeek Chat at `chat.deepseek.com` and the DeepSeek mobile apps do not support custom MCP servers. DeepSeek Harness (dsh), DeepSeek's open-source agent harness, has a built-in MCP client and supports Streamable HTTP with OAuth. Verified with dsh 0.4.0-rc.2.
+
+1. Start the Web or Desktop app: `npx @deepseek-ai/dsh web`
+2. Open **Plugins**, switch on **Connectors** under **Experimental plugins**, then open **Connectors** and choose **Add MCP server**.
+3. Enter:
+   - Name: `chumi`
+   - URL: `https://mcp.chumi.work/mcp`
+   - Authentication: OAuth
+   - Scope: `openid profile email offline_access chumi:read chumi:write chumi:apply`
+4. Save, open the Chumi server page, choose **Connect**, and finish the Chumi sign-in and consent in the browser.
+5. Tools appear as `mcp__chumi__<tool>`, for example `mcp__chumi__search_jobs`.
+
+`scope` overrides Chumi's first 401 challenge, which asks only for `chumi:read`. Add `chumi:employer`, `chumi:billing` or `chumi:ai` only when you need those tools. Changing the scope requires connecting again.
+
+Manual profile row (`$DSH_HOME/profiles/web/cordis.patch.yml`):
+
+```yaml
+- insert:
+    - id: mcp-server-chumi
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: chumi
+        transport: streamable-http
+        url: https://mcp.chumi.work/mcp
+        oauth:
+          credentialKey: mcp-client/chumi
+          scope: openid profile email offline_access chumi:read chumi:write chumi:apply
+```
+
+OAuth authorization requires the Web or Desktop app; the SDK and headless profiles do not open a browser for authorization.
+
 ## Scopes
 
 | Scope | Grants |
@@ -157,6 +190,7 @@ The first 401 asks only for `chumi:read` plus sign-in scopes. Write, apply, empl
 ## Documentation and links
 
 - Full MCP documentation: [docs/MCP.md](docs/MCP.md)
+- Official MCP Registry: `work.chumi/chumi`
 - Public docs page: https://chumi.work/products/mcp-server
 - Website: https://chumi.work
 - Privacy: https://chumi.work/privacy
