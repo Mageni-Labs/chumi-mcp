@@ -222,7 +222,23 @@ custom MCP servers. DeepSeek Harness (dsh), DeepSeek's open-source agent
 harness, has a built-in MCP client and supports Streamable HTTP with OAuth.
 Verified with dsh 0.4.0-rc.2.
 
-1. Start the Web or Desktop app (`npx @deepseek-ai/dsh web`).
+**Recommended: install the Chumi plugin**
+
+```bash
+dsh plugin --profile web add chumi-mcp-dsh
+```
+
+If `dsh plugin` reports that pnpm is missing, run `npm install -g pnpm` and retry.
+
+Restart DeepSeek Harness, open **Plugins**, select **Chumi MCP**, click
+**Connect**, and finish the Chumi sign-in and consent in the browser. Chumi
+tools appear as `mcp__chumi__<tool>`, for example `mcp__chumi__search_jobs`.
+The plugin registers the hosted server and Chumi scopes without enabling
+experimental Connectors.
+
+**Manual setup without the plugin**
+
+1. Start the Web or Desktop app (`npx -y @deepseek-ai/dsh@0.4.0-rc.2 web`).
 2. Open **Plugins**, switch on **Connectors** under **Experimental plugins**,
    then open **Connectors** and choose **Add MCP server**. Connectors is
    experimental and off by default; it is the browser surface that authorizes a
@@ -231,18 +247,12 @@ Verified with dsh 0.4.0-rc.2.
    - Name: `chumi`
    - URL: `https://mcp.chumi.work/mcp`
    - Authentication: OAuth
-   - Scope: `openid profile email offline_access chumi:read chumi:write chumi:apply`
+   - Scope: `openid profile email offline_access chumi:read chumi:write chumi:apply chumi:employer chumi:billing chumi:ai`
 4. Save, open the Chumi server page, choose **Connect**, and finish the Chumi
    sign-in and consent in the browser.
 5. Tools appear as `mcp__chumi__<tool>`, for example `mcp__chumi__search_jobs`.
 
-`scope` overrides Chumi's first 401 challenge, which asks only for
-`chumi:read`. Add `chumi:employer`, `chumi:billing` or `chumi:ai` only when you
-need those tools. Changing the scope requires connecting again.
-
-The Connectors form writes this profile row (`$DSH_HOME/profiles/web/cordis.patch.yml`
-in the web profile). The same row can be added by hand; with Connectors enabled,
-open the server from the Connectors list to start OAuth:
+Manual profile row (`$DSH_HOME/profiles/web/cordis.patch.yml`):
 
 ```yaml
 - insert:
@@ -254,12 +264,14 @@ open the server from the Connectors list to start OAuth:
         url: https://mcp.chumi.work/mcp
         oauth:
           credentialKey: mcp-client/chumi
-          scope: openid profile email offline_access chumi:read chumi:write chumi:apply
+          scope: openid profile email offline_access chumi:read chumi:write chumi:apply chumi:employer chumi:billing chumi:ai
 ```
 
-OAuth authorization requires the Web or Desktop app; the SDK and headless
-profiles do not open a browser for authorization. Changing `url`, `clientId` or
-`scope` makes a saved grant unusable (`binding`); connect again.
+Remove any manual `chumi` Connectors row before installing the plugin so the
+server name does not collide. OAuth authorization requires the Web or Desktop
+app; the SDK and headless profiles do not open a browser for authorization.
+Changing `url`, `clientId` or `scope` makes a saved grant unusable (`binding`);
+connect again.
 
 ### MCP Inspector
 1. Transport: Streamable HTTP.
